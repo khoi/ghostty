@@ -89,6 +89,28 @@ function __ghostty_setup --on-event fish_prompt -d "Setup ghostty integration"
         end
     end
 
+    if test -n "$SUPATERM_CLI_PATH"; and test -x "$SUPATERM_CLI_PATH"
+        function sp
+            if test -n "$SUPATERM_CLI_PATH"; and test -x "$SUPATERM_CLI_PATH"
+                "$SUPATERM_CLI_PATH" $argv
+            else
+                return 127
+            end
+        end
+
+        set -l supaterm_claude_path (string replace -r '/[^/]+$' '/claude' -- "$SUPATERM_CLI_PATH")
+        if test -x "$supaterm_claude_path"
+            function claude
+                set -l supaterm_claude_path (string replace -r '/[^/]+$' '/claude' -- "$SUPATERM_CLI_PATH")
+                if test -x "$supaterm_claude_path"
+                    "$supaterm_claude_path" $argv
+                else
+                    return 127
+                end
+            end
+        end
+    end
+
     # Add Ghostty binary to PATH if the path feature is enabled
     if contains path $features; and test -n "$GHOSTTY_BIN_DIR"
         fish_add_path --global --path --append "$GHOSTTY_BIN_DIR"

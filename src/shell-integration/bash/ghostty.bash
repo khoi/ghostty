@@ -79,6 +79,23 @@ if [ -n "$GHOSTTY_BASH_INJECT" ]; then
   builtin unset GHOSTTY_BASH_RCFILE
 fi
 
+if [[ -n "$SUPATERM_CLI_PATH" && -x "$SUPATERM_CLI_PATH" ]]; then
+  function sp {
+    [[ -n "$SUPATERM_CLI_PATH" && -x "$SUPATERM_CLI_PATH" ]] || builtin return 127
+    "$SUPATERM_CLI_PATH" "$@"
+  }
+
+  __supaterm_claude_path="${SUPATERM_CLI_PATH%/*}/claude"
+  if [[ -x "$__supaterm_claude_path" ]]; then
+    function claude {
+      builtin local supaterm_claude_path="${SUPATERM_CLI_PATH%/*}/claude"
+      [[ -x "$supaterm_claude_path" ]] || builtin return 127
+      "$supaterm_claude_path" "$@"
+    }
+  fi
+  builtin unset __supaterm_claude_path
+fi
+
 # Add Ghostty binary to PATH if the path feature is enabled
 if [[ "$GHOSTTY_SHELL_FEATURES" == *"path"* && -n "$GHOSTTY_BIN_DIR" ]]; then
   if [[ ":$PATH:" != *":$GHOSTTY_BIN_DIR:"* ]]; then

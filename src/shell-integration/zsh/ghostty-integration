@@ -93,6 +93,24 @@ _entrypoint() {
 _ghostty_deferred_init() {
     builtin emulate -L zsh -o no_warn_create_global -o no_aliases
 
+    builtin local supaterm_cli_path=${SUPATERM_CLI_PATH-}
+    if [[ -n $supaterm_cli_path && -x $supaterm_cli_path ]]; then
+        sp() {
+            builtin local supaterm_cli_path=${SUPATERM_CLI_PATH-}
+            [[ -n $supaterm_cli_path && -x $supaterm_cli_path ]] || builtin return 127
+            "$supaterm_cli_path" "$@"
+        }
+        builtin local supaterm_claude_path=${supaterm_cli_path:h}/claude
+        if [[ -x $supaterm_claude_path ]]; then
+            claude() {
+                builtin local supaterm_cli_path=${SUPATERM_CLI_PATH-}
+                builtin local supaterm_claude_path=${supaterm_cli_path:h}/claude
+                [[ -x $supaterm_claude_path ]] || builtin return 127
+                "$supaterm_claude_path" "$@"
+            }
+        fi
+    fi
+
     # Enable semantic markup with OSC 133.
     _ghostty_precmd() {
         builtin local -i cmd_status=$?
